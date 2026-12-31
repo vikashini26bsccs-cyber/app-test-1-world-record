@@ -17,12 +17,14 @@ import {
   UserPlus,
   LogOut,
   User,
+  LayoutDashboard,
 } from 'lucide-react'
 import { schools as initialSchools, BOARDS, LOCATIONS, SORT_OPTIONS } from './data/schools'
 import SchoolCard from './components/SchoolCard'
 import SchoolModal from './components/SchoolModal'
 import CompareModal from './components/CompareModal'
 import AuthPage from './components/AuthPage'
+import ParentDashboard from './components/ParentDashboard'
 
 const SESSION_KEY = 'schoolscout_current_parent'
 
@@ -40,6 +42,7 @@ export default function App() {
   const [activeSchool, setActiveSchool] = useState(null)
   const [showCompareModal, setShowCompareModal] = useState(false)
   const [authView, setAuthView] = useState(null) // null | 'login' | 'register'
+  const [showDashboard, setShowDashboard] = useState(false)
   const [currentUser, setCurrentUser] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(SESSION_KEY)) || null
@@ -52,10 +55,12 @@ export default function App() {
     setCurrentUser(user)
     localStorage.setItem(SESSION_KEY, JSON.stringify(user))
     setAuthView(null)
+    setShowDashboard(true)
   }
 
   const handleLogout = () => {
     setCurrentUser(null)
+    setShowDashboard(false)
     localStorage.removeItem(SESSION_KEY)
   }
 
@@ -143,6 +148,37 @@ export default function App() {
     )
   }
 
+  if (showDashboard) {
+    return (
+      <>
+        <ParentDashboard
+          user={currentUser}
+          allSchools={initialSchools}
+          savedIds={savedIds}
+          compareIds={compareIds}
+          onToggleSave={toggleSave}
+          onToggleCompare={toggleCompare}
+          onViewDetails={setActiveSchool}
+          onOpenCompare={() => setShowCompareModal(true)}
+          onBackToBrowse={() => setShowDashboard(false)}
+        />
+        <SchoolModal
+          school={activeSchool}
+          isSaved={activeSchool ? savedIds.includes(activeSchool.id) : false}
+          onToggleSave={toggleSave}
+          onClose={() => setActiveSchool(null)}
+        />
+        {showCompareModal && (
+          <CompareModal
+            schools={comparedSchools}
+            onRemove={toggleCompare}
+            onClose={() => setShowCompareModal(false)}
+          />
+        )}
+      </>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-sky-50/40">
       {/* Header */}
@@ -196,8 +232,16 @@ export default function App() {
 
             {currentUser ? (
               <div className="flex items-center gap-2">
-                <span className="hidden items-center gap-1.5 rounded-xl bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 md:inline-flex">
-                  <User className="h-3.5 w-3.5" />
+                <button
+                  type="button"
+                  onClick={() => setShowDashboard(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                >
+                  <LayoutDashboard className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Dashboard</span>
+                </button>
+                <span className="hidden items-center gap-1.5 rounded-xl border border-blue-100 bg-white px-3 py-2 text-xs font-semibold text-slate-700 md:inline-flex">
+                  <User className="h-3.5 w-3.5 text-blue-600" />
                   {currentUser.name}
                 </span>
                 <button
