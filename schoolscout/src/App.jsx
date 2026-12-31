@@ -25,6 +25,7 @@ import SchoolModal from './components/SchoolModal'
 import CompareModal from './components/CompareModal'
 import AuthPage from './components/AuthPage'
 import ParentDashboard from './components/ParentDashboard'
+import SchoolProfile from './components/SchoolProfile'
 
 const SESSION_KEY = 'schoolscout_current_parent'
 
@@ -33,6 +34,7 @@ export default function App() {
   const [selectedBoard, setSelectedBoard] = useState('All')
   const [selectedLocation, setSelectedLocation] = useState('All')
   const [maxFee, setMaxFee] = useState(250000)
+  const [maxDistance, setMaxDistance] = useState(10)
   const [admissionsOnly, setAdmissionsOnly] = useState(false)
   const [sortBy, setSortBy] = useState('rating')
   const [showSavedOnly, setShowSavedOnly] = useState(false)
@@ -83,6 +85,7 @@ export default function App() {
     setSelectedBoard('All')
     setSelectedLocation('All')
     setMaxFee(250000)
+    setMaxDistance(10)
     setAdmissionsOnly(false)
     setSortBy('rating')
     setShowSavedOnly(false)
@@ -96,6 +99,7 @@ export default function App() {
         if (selectedBoard !== 'All' && school.board !== selectedBoard) return false
         if (selectedLocation !== 'All' && school.location !== selectedLocation) return false
         if (school.annualFee > maxFee) return false
+        if (school.distanceKm > maxDistance) return false
         if (admissionsOnly && !school.admissionsOpen) return false
         if (
           q &&
@@ -118,7 +122,7 @@ export default function App() {
         if (sortBy === 'distance') return a.distanceKm - b.distanceKm
         return 0
       })
-  }, [query, selectedBoard, selectedLocation, maxFee, admissionsOnly, sortBy, showSavedOnly, savedIds])
+  }, [query, selectedBoard, selectedLocation, maxFee, maxDistance, admissionsOnly, sortBy, showSavedOnly, savedIds])
 
   const comparedSchools = useMemo(
     () => initialSchools.filter((s) => compareIds.includes(s.id)),
@@ -149,6 +153,21 @@ export default function App() {
         onSwitchMode={setAuthView}
         onSuccess={handleAuthSuccess}
         onBack={() => setAuthView(null)}
+      />
+    )
+  }
+
+  if (activeSchool) {
+    return (
+      <SchoolProfile
+        school={activeSchool}
+        allSchools={initialSchools}
+        isSaved={savedIds.includes(activeSchool.id)}
+        isCompared={compareIds.includes(activeSchool.id)}
+        onToggleSave={toggleSave}
+        onToggleCompare={toggleCompare}
+        onSelectSchool={setActiveSchool}
+        onBack={() => setActiveSchool(null)}
       />
     )
   }
@@ -558,6 +577,22 @@ export default function App() {
                 />
                 <span className="w-24 font-bold text-blue-700">
                   ₹{maxFee.toLocaleString('en-IN')}
+                </span>
+              </label>
+
+              <label className="flex items-center gap-3 text-sm text-slate-700">
+                <span className="font-medium">Max Distance:</span>
+                <input
+                  type="range"
+                  min={2}
+                  max={10}
+                  step={0.5}
+                  value={maxDistance}
+                  onChange={(e) => setMaxDistance(Number(e.target.value))}
+                  className="accent-blue-600"
+                />
+                <span className="w-16 font-bold text-blue-700">
+                  {maxDistance} km
                 </span>
               </label>
 
