@@ -28,6 +28,7 @@ import ParentDashboard from './components/ParentDashboard'
 import SchoolProfile from './components/SchoolProfile'
 
 const SESSION_KEY = 'schoolscout_current_parent'
+const SAVED_KEY = 'schoolscout_saved_schools'
 
 export default function App() {
   const [query, setQuery] = useState('')
@@ -39,7 +40,14 @@ export default function App() {
   const [sortBy, setSortBy] = useState('rating')
   const [showSavedOnly, setShowSavedOnly] = useState(false)
 
-  const [savedIds, setSavedIds] = useState([])
+  const [savedIds, setSavedIds] = useState(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(SAVED_KEY))
+      return Array.isArray(stored) ? stored : []
+    } catch {
+      return []
+    }
+  })
   const [compareIds, setCompareIds] = useState([])
   const [activeSchool, setActiveSchool] = useState(null)
   const [showCompareModal, setShowCompareModal] = useState(false)
@@ -67,9 +75,13 @@ export default function App() {
   }
 
   const toggleSave = (id) => {
-    setSavedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    )
+    setSavedIds((prev) => {
+      const next = prev.includes(id)
+        ? prev.filter((item) => item !== id)
+        : [...prev, id]
+      localStorage.setItem(SAVED_KEY, JSON.stringify(next))
+      return next
+    })
   }
 
   const toggleCompare = (id) => {
