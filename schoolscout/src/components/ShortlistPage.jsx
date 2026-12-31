@@ -78,6 +78,16 @@ export default function ShortlistPage({
   const tourCount = savedSchools.filter(
     (s) => (meta[s.id]?.status || 'Interested') === 'Tour Scheduled'
   ).length
+  const overallProgress =
+    savedSchools.length === 0
+      ? 0
+      : Math.round(
+          savedSchools.reduce((sum, s) => {
+            const st = meta[s.id]?.status || 'Interested'
+            const idx = STATUS_OPTIONS.indexOf(st)
+            return sum + ((idx >= 0 ? idx + 1 : 1) / STATUS_OPTIONS.length) * 100
+          }, 0) / savedSchools.length
+        )
 
   return (
     <div className="min-h-screen bg-sky-50/40">
@@ -160,6 +170,27 @@ export default function ShortlistPage({
 
         {savedSchools.length > 0 ? (
           <div className="space-y-4">
+            {/* Overall Admission Progress Tracker */}
+            <div className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm shadow-blue-100/40">
+              <div className="mb-2 flex items-center justify-between text-sm">
+                <span className="font-bold text-slate-900">
+                  Overall Admission Progress
+                </span>
+                <span className="font-extrabold text-blue-700">
+                  {overallProgress}%
+                </span>
+              </div>
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-blue-100">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-500 transition-all duration-300"
+                  style={{ width: `${overallProgress}%` }}
+                />
+              </div>
+              <p className="mt-2 text-xs text-slate-500">
+                Click any stage below on a school card to update its admission progress.
+              </p>
+            </div>
+
             {savedSchools.map((school) => {
               const entry = meta[school.id] || { status: 'Interested', note: '' }
               const isCompared = compareIds.includes(school.id)
@@ -265,6 +296,47 @@ export default function ShortlistPage({
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
+                    </div>
+                  </div>
+
+                  {/* Admission Progress Stepper */}
+                  <div className="mt-4 border-t border-blue-50 pt-4">
+                    <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      Admission Progress
+                    </p>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {STATUS_OPTIONS.map((step, index) => {
+                        const currentIndex = STATUS_OPTIONS.indexOf(entry.status)
+                        const isCompleted = index <= currentIndex
+                        const isCurrent = index === currentIndex
+                        return (
+                          <button
+                            key={step}
+                            type="button"
+                            onClick={() => updateMeta(school.id, { status: step })}
+                            className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
+                              isCurrent
+                                ? 'border-blue-600 bg-blue-600 text-white shadow-sm'
+                                : isCompleted
+                                  ? 'border-blue-200 bg-blue-50 text-blue-700'
+                                  : 'border-slate-200 bg-white text-slate-500 hover:border-blue-200'
+                            }`}
+                          >
+                            <span
+                              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                                isCurrent
+                                  ? 'bg-white text-blue-600'
+                                  : isCompleted
+                                    ? 'bg-blue-600 text-white'
+                                    : 'bg-slate-100 text-slate-500'
+                              }`}
+                            >
+                              {index + 1}
+                            </span>
+                            <span className="truncate">{step}</span>
+                          </button>
+                        )
+                      })}
                     </div>
                   </div>
 
