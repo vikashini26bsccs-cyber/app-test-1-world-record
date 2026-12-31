@@ -27,6 +27,7 @@ import {
   TrendingUp,
   Award,
   MessageSquare,
+  ExternalLink,
 } from 'lucide-react'
 
 const formatFee = (fee) =>
@@ -720,6 +721,30 @@ export default function SchoolProfile({
                   </span>
                 </div>
               </div>
+
+              {/* Google Maps Integration */}
+              <div className="mt-4 overflow-hidden rounded-xl border border-blue-100">
+                <iframe
+                  title={`Map location of ${school.name}`}
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                    `${school.name}, ${school.address || `${school.area}, ${school.location}`}`
+                  )}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
+                  className="h-44 w-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  `${school.name}, ${school.address || `${school.area}, ${school.location}`}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50/60 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                Open in Google Maps
+              </a>
             </section>
 
             <section className="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm shadow-blue-100/40">
