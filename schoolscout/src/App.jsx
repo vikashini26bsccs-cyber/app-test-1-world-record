@@ -30,6 +30,9 @@ import AuthPage from './components/AuthPage'
 import ParentDashboard from './components/ParentDashboard'
 import SchoolProfile from './components/SchoolProfile'
 import ShortlistPage from './components/ShortlistPage'
+import AdminDashboard from './components/AdminDashboard'
+
+const SCHOOLS_KEY = 'schoolscout_schools_data'
 
 const SESSION_KEY = 'schoolscout_current_parent'
 const SAVED_KEY = 'schoolscout_saved_schools'
@@ -63,6 +66,38 @@ const ADMISSION_NOTIFICATIONS = [
 ]
 
 export default function App() {
+  const [schoolsList, setSchoolsList] = useState(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(SCHOOLS_KEY))
+      return Array.isArray(stored) && stored.length > 0 ? stored : initialSchools
+    } catch {
+      return initialSchools
+    }
+  })
+
+  const saveSchoolsList = (next) => {
+    setSchoolsList(next)
+    localStorage.setItem(SCHOOLS_KEY, JSON.stringify(next))
+  }
+
+  const handleAddSchool = (school) => {
+    saveSchoolsList([school, ...schoolsList])
+  }
+
+  const handleUpdateSchool = (updated) => {
+    saveSchoolsList(schoolsList.map((s) => (s.id === updated.id ? updated : s)))
+  }
+
+  const handleDeleteSchool = (id) => {
+    saveSchoolsList(schoolsList.filter((s) => s.id !== id))
+    setSavedIds((prev) => {
+      const next = prev.filter((item) => item !== id)
+      localStorage.setItem(SAVED_KEY, JSON.stringify(next))
+      return next
+    })
+    setCompareIds((prev) => prev.filter((item) => item !== id))
+  }
+
   const [query, setQuery] = useState('')
   const [selectedBoard, setSelectedBoard] = useState('All')
   const [selectedLocation, setSelectedLocation] = useState('All')
@@ -86,6 +121,7 @@ export default function App() {
   const [authView, setAuthView] = useState(null) // null | 'login' | 'register'
   const [showDashboard, setShowDashboard] = useState(false)
   const [showShortlistPage, setShowShortlistPage] = useState(false)
+  const [showAdmin, setShowAdmin] = useState(false)
   const [showNotifs, setShowNotifs] = useState(false)
   const [readNotifIds, setReadNotifIds] = useState(() => {
     try {
@@ -171,7 +207,7 @@ export default function App() {
 
   const filteredSchools = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return initialSchools
+    return schoolsList
       .filter((school) => {
         if (showSavedOnly && !savedIds.includes(school.id)) return false
         if (selectedBoard !== 'All' && school.board !== selectedBoard) return false
@@ -200,16 +236,16 @@ export default function App() {
         if (sortBy === 'distance') return a.distanceKm - b.distanceKm
         return 0
       })
-  }, [query, selectedBoard, selectedLocation, maxFee, maxDistance, admissionsOnly, sortBy, showSavedOnly, savedIds])
+  }, [schoolsList, query, selectedBoard, selectedLocation, maxFee, maxDistance, admissionsOnly, sortBy, showSavedOnly, savedIds])
 
   const comparedSchools = useMemo(
-    () => initialSchools.filter((s) => compareIds.includes(s.id)),
-    [compareIds]
+    () => schoolsList.filter((s) => compareIds.includes(s.id)),
+    [schoolsList, compareIds]
   )
 
   const nearbySchools = useMemo(
-    () => [...initialSchools].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 3),
-    []
+    () => [...schoolsList].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 3),
+    [schoolsList]
   )
 
   const upcomingAdmissions = [
@@ -259,11 +295,23 @@ export default function App() {
     )
   }
 
+  if (showAdmin) {
+    return (
+      <AdminDashboard
+        schools={schoolsList}
+        onAddSchool={handleAddSchool}
+        onUpdateSchool={handleUpdateSchool}
+        onDeleteSchool={handleDeleteSchool}
+        onBack={() => setShowAdmin(false)}
+      />
+    )
+  }
+
   if (activeSchool) {
     return (
       <SchoolProfile
         school={activeSchool}
-        allSchools={initialSchools}
+        allSchools={schoolsList}
         isSaved={savedIds.includes(activeSchool.id)}
         isCompared={compareIds.includes(activeSchool.id)}
         onToggleSave={toggleSave}
@@ -278,7 +326,7 @@ export default function App() {
     return (
       <>
         <ShortlistPage
-          allSchools={initialSchools}
+          allSchools={schoolsList}
           savedIds={savedIds}
           compareIds={compareIds}
           onToggleSave={toggleSave}
@@ -304,7 +352,7 @@ export default function App() {
       <>
         <ParentDashboard
           user={currentUser}
-          allSchools={initialSchools}
+          allSchools={schoolsList}
           savedIds={savedIds}
           compareIds={compareIds}
           onToggleSave={toggleSave}
@@ -450,6 +498,15 @@ export default function App() {
               <span className="rounded-full bg-white/25 px-1.5 py-0.5 text-xs font-bold">
                 {compareIds.length}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowAdmin(true)}
+              className="hidden items-center gap-1.5 rounded-xl border border-blue-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 lg:inline-flex"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Admin
             </button>
 
             <div className="hidden h-6 w-px bg-blue-100 sm:block" />
