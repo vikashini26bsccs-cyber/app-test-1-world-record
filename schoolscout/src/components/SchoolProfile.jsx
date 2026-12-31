@@ -26,6 +26,7 @@ import {
   X,
   TrendingUp,
   Award,
+  MessageSquare,
 } from 'lucide-react'
 
 const formatFee = (fee) =>
@@ -51,7 +52,69 @@ export default function SchoolProfile({
   const [inquirySent, setInquirySent] = useState(false)
   const [lightboxPhoto, setLightboxPhoto] = useState(null)
 
+  const defaultReviews = [
+    {
+      id: 1,
+      author: 'Ananya Krishnan',
+      role: 'Parent • Grade 6',
+      rating: 5,
+      date: 'Dec 2026',
+      comment:
+        'Supportive teachers and excellent lab facilities. My child looks forward to school every single day.',
+    },
+    {
+      id: 2,
+      author: 'Karthik Subramanian',
+      role: 'Parent • Grade 3',
+      rating: 4,
+      date: 'Nov 2026',
+      comment:
+        'Strong balance between academics and sports. Communication from the administration is always timely.',
+    },
+  ]
+
+  const [reviews, setReviews] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(`schoolscout_reviews_${school?.id}`))
+      return Array.isArray(saved) && saved.length > 0 ? saved : defaultReviews
+    } catch {
+      return defaultReviews
+    }
+  })
+  const [reviewAuthor, setReviewAuthor] = useState('')
+  const [reviewRating, setReviewRating] = useState(5)
+  const [reviewComment, setReviewComment] = useState('')
+
   if (!school) return null
+
+  const ratingBreakdown = [
+    { stars: 5, pct: 74 },
+    { stars: 4, pct: 18 },
+    { stars: 3, pct: 5 },
+    { stars: 2, pct: 2 },
+    { stars: 1, pct: 1 },
+  ]
+
+  const handleAddReview = (e) => {
+    e.preventDefault()
+    if (!reviewAuthor.trim() || !reviewComment.trim()) return
+    const next = [
+      {
+        id: Date.now(),
+        author: reviewAuthor.trim(),
+        role: 'Verified Parent',
+        rating: reviewRating,
+        date: 'Just now',
+        comment: reviewComment.trim(),
+      },
+      ...reviews,
+    ]
+    setReviews(next)
+    localStorage.setItem(`schoolscout_reviews_${school.id}`, JSON.stringify(next))
+    setReviewAuthor('')
+    setReviewRating(5)
+    setReviewComment('')
+  }
 
   const galleryPhotos = [
     {
@@ -490,6 +553,142 @@ export default function SchoolProfile({
                   </span>
                 </div>
               </div>
+            </section>
+
+            {/* Parent Reviews & Ratings */}
+            <section className="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm shadow-blue-100/40">
+              <div className="mb-5 flex items-center gap-2">
+                <div className="rounded-lg bg-blue-50 p-2 text-blue-600">
+                  <MessageSquare className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    Parent Reviews &amp; Ratings
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Verified feedback from {school.reviews} parents
+                  </p>
+                </div>
+              </div>
+
+              {/* Summary + Breakdown */}
+              <div className="mb-6 grid gap-5 rounded-xl border border-blue-50 bg-sky-50/40 p-4 sm:grid-cols-12">
+                <div className="flex flex-col items-center justify-center sm:col-span-4 sm:border-r sm:border-blue-100">
+                  <p className="text-4xl font-extrabold text-slate-900">{school.rating}</p>
+                  <div className="my-1.5 flex items-center gap-0.5">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <Star
+                        key={n}
+                        className={`h-4 w-4 ${
+                          n <= Math.round(school.rating)
+                            ? 'fill-amber-400 text-amber-400'
+                            : 'text-slate-300'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-xs text-slate-500">{school.reviews} ratings</p>
+                </div>
+                <div className="space-y-1.5 sm:col-span-8">
+                  {ratingBreakdown.map((row) => (
+                    <div key={row.stars} className="flex items-center gap-2.5 text-xs">
+                      <span className="w-6 font-semibold text-slate-700">{row.stars}★</span>
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-blue-100">
+                        <div
+                          className="h-full rounded-full bg-blue-600"
+                          style={{ width: `${row.pct}%` }}
+                        />
+                      </div>
+                      <span className="w-8 text-right text-slate-500">{row.pct}%</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Review List */}
+              <div className="mb-6 space-y-3">
+                {reviews.map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="rounded-xl border border-blue-100/80 bg-white p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-bold text-slate-900">{rev.author}</p>
+                        <p className="text-[11px] text-slate-500">
+                          {rev.role} • {rev.date}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-0.5">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <Star
+                            key={n}
+                            className={`h-3.5 w-3.5 ${
+                              n <= rev.rating
+                                ? 'fill-amber-400 text-amber-400'
+                                : 'text-slate-200'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                      {rev.comment}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Add Review Form */}
+              <form
+                onSubmit={handleAddReview}
+                className="space-y-3 rounded-xl border border-blue-100 bg-blue-50/30 p-4"
+              >
+                <p className="text-sm font-bold text-slate-900">Write a Review</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <input
+                    type="text"
+                    required
+                    value={reviewAuthor}
+                    onChange={(e) => setReviewAuthor(e.target.value)}
+                    placeholder="Your name"
+                    className="flex-1 rounded-xl border border-blue-100 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  />
+                  <div className="flex items-center gap-1 rounded-xl border border-blue-100 bg-white px-3 py-2">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => setReviewRating(n)}
+                        aria-label={`Rate ${n} stars`}
+                        className="p-0.5"
+                      >
+                        <Star
+                          className={`h-4 w-4 ${
+                            n <= reviewRating
+                              ? 'fill-amber-400 text-amber-400'
+                              : 'text-slate-300'
+                          }`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <textarea
+                  rows={2}
+                  required
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  placeholder="Share your experience with this school..."
+                  className="w-full rounded-xl border border-blue-100 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                />
+                <button
+                  type="submit"
+                  className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-200 transition hover:bg-blue-700"
+                >
+                  Submit Review
+                </button>
+              </form>
             </section>
           </div>
 
