@@ -20,6 +20,7 @@ import {
   LayoutDashboard,
   Calendar,
   Clock,
+  Bell,
 } from 'lucide-react'
 import { schools as initialSchools, BOARDS, LOCATIONS, SORT_OPTIONS } from './data/schools'
 import SchoolCard from './components/SchoolCard'
@@ -32,6 +33,34 @@ import ShortlistPage from './components/ShortlistPage'
 
 const SESSION_KEY = 'schoolscout_current_parent'
 const SAVED_KEY = 'schoolscout_saved_schools'
+const READ_NOTIFS_KEY = 'schoolscout_read_notifications'
+
+const ADMISSION_NOTIFICATIONS = [
+  {
+    id: 'n1',
+    schoolId: 2,
+    title: 'Deadline approaching',
+    message: "St. Xavier's Public School admission forms close on Jan 25, 2027.",
+    time: '2h ago',
+    type: 'deadline',
+  },
+  {
+    id: 'n2',
+    schoolId: 1,
+    title: 'Open House reminder',
+    message: 'Greenwood International Academy campus tour is on Jan 18, 2027.',
+    time: '1d ago',
+    type: 'tour',
+  },
+  {
+    id: 'n3',
+    schoolId: 5,
+    title: 'Admissions Open',
+    message: 'Horizon Global School opened limited seats for 2026–27.',
+    time: '2d ago',
+    type: 'update',
+  },
+]
 
 export default function App() {
   const [query, setQuery] = useState('')
@@ -57,6 +86,34 @@ export default function App() {
   const [authView, setAuthView] = useState(null) // null | 'login' | 'register'
   const [showDashboard, setShowDashboard] = useState(false)
   const [showShortlistPage, setShowShortlistPage] = useState(false)
+  const [showNotifs, setShowNotifs] = useState(false)
+  const [readNotifIds, setReadNotifIds] = useState(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(READ_NOTIFS_KEY))
+      return Array.isArray(stored) ? stored : []
+    } catch {
+      return []
+    }
+  })
+
+  const unreadCount = ADMISSION_NOTIFICATIONS.filter(
+    (n) => !readNotifIds.includes(n.id)
+  ).length
+
+  const markNotifRead = (id) => {
+    setReadNotifIds((prev) => {
+      if (prev.includes(id)) return prev
+      const next = [...prev, id]
+      localStorage.setItem(READ_NOTIFS_KEY, JSON.stringify(next))
+      return next
+    })
+  }
+
+  const markAllNotifsRead = () => {
+    const allIds = ADMISSION_NOTIFICATIONS.map((n) => n.id)
+    setReadNotifIds(allIds)
+    localStorage.setItem(READ_NOTIFS_KEY, JSON.stringify(allIds))
+  }
   const [currentUser, setCurrentUser] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(SESSION_KEY)) || null
@@ -293,6 +350,83 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            {/* Notifications Bell */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setShowNotifs((prev) => !prev)}
+                aria-label="Admission notifications"
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:border-blue-200 hover:bg-blue-50/50"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white shadow-sm">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {showNotifs && (
+                <div className="absolute right-0 top-12 z-40 w-80 overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-xl shadow-blue-100/70">
+                  <div className="flex items-center justify-between border-b border-blue-50 bg-sky-50/50 px-4 py-3">
+                    <span className="text-sm font-bold text-slate-900">
+                      Admission Updates
+                    </span>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={markAllNotifsRead}
+                        className="text-xs font-semibold text-blue-600 hover:underline"
+                      >
+                        Mark all read
+                      </button>
+                    )}
+                  </div>
+                  <div className="max-h-72 divide-y divide-blue-50 overflow-y-auto">
+                    {ADMISSION_NOTIFICATIONS.map((notif) => {
+                      const isRead = readNotifIds.includes(notif.id)
+                      const target = initialSchools.find(
+                        (s) => s.id === notif.schoolId
+                      )
+                      return (
+                        <button
+                          key={notif.id}
+                          type="button"
+                          onClick={() => {
+                            markNotifRead(notif.id)
+                            setShowNotifs(false)
+                            if (target) setActiveSchool(target)
+                          }}
+                          className={`flex w-full items-start gap-2.5 px-4 py-3 text-left transition hover:bg-blue-50/40 ${
+                            isRead ? 'bg-white' : 'bg-blue-50/30'
+                          }`}
+                        >
+                          <span
+                            className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                              isRead ? 'bg-slate-200' : 'bg-blue-600'
+                            }`}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-xs font-bold text-slate-900">
+                                {notif.title}
+                              </p>
+                              <span className="text-[10px] text-slate-400">
+                                {notif.time}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-xs leading-snug text-slate-600">
+                              {notif.message}
+                            </p>
+                          </div>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={() => setShowShortlistPage(true)}
