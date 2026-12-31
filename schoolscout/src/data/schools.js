@@ -22,6 +22,7 @@ export const schools = [
     admissionsOpen: true,
     phone: "+91 422 257 8800",
     email: "admissions@greenwoodacademy.edu.in",
+    address: "42 Avinashi Road, Peelamedu, Coimbatore, TN 641004",
   },
   {
     id: 2,
@@ -46,6 +47,7 @@ export const schools = [
     admissionsOpen: true,
     phone: "+91 422 221 4400",
     email: "info@stxavierscbe.edu.in",
+    address: "18 Race Course Road, Near Thomas Park, Coimbatore, TN 641018",
   },
   {
     id: 3,
@@ -70,6 +72,7 @@ export const schools = [
     admissionsOpen: true,
     phone: "+91 80 4123 9900",
     email: "admissions@silveroakheritage.edu.in",
+    address: "75 ITPL Main Road, Whitefield, Bengaluru, KA 560066",
   },
   {
     id: 4,
@@ -94,6 +97,7 @@ export const schools = [
     admissionsOpen: false,
     phone: "+91 44 2441 7722",
     email: "office@kaverividyamandir.edu.in",
+    address: "11 Sardar Patel Road, Adyar, Chennai, TN 600020",
   },
   {
     id: 5,
@@ -118,6 +122,7 @@ export const schools = [
     admissionsOpen: true,
     phone: "+91 80 4567 1200",
     email: "hello@horizonglobalschool.edu.in",
+    address: "29 100 Feet Road, Indiranagar, Bengaluru, KA 560038",
   },
   {
     id: 6,
@@ -142,6 +147,7 @@ export const schools = [
     admissionsOpen: true,
     phone: "+91 44 2243 5510",
     email: "principal@bharathimodel.edu.in",
+    address: "8 Velachery Bypass Road, Velachery, Chennai, TN 600042",
   },
 ]
 

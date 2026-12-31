@@ -703,16 +703,22 @@ export default function SchoolProfile({
                   href={`tel:${school.phone}`}
                   className="flex items-center gap-2.5 rounded-xl bg-sky-50/50 px-3.5 py-2.5 transition hover:bg-blue-50 hover:text-blue-700"
                 >
-                  <Phone className="h-4 w-4 text-blue-600" />
+                  <Phone className="h-4 w-4 shrink-0 text-blue-600" />
                   {school.phone}
                 </a>
                 <a
                   href={`mailto:${school.email}`}
                   className="flex items-center gap-2.5 rounded-xl bg-sky-50/50 px-3.5 py-2.5 transition hover:bg-blue-50 hover:text-blue-700"
                 >
-                  <Mail className="h-4 w-4 text-blue-600" />
+                  <Mail className="h-4 w-4 shrink-0 text-blue-600" />
                   <span className="truncate">{school.email}</span>
                 </a>
+                <div className="flex items-start gap-2.5 rounded-xl bg-sky-50/50 px-3.5 py-2.5">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                  <span className="leading-snug text-slate-600">
+                    {school.address || `${school.area}, ${school.location}`}
+                  </span>
+                </div>
               </div>
             </section>
 
