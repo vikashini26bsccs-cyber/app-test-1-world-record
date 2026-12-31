@@ -26,6 +26,7 @@ import CompareModal from './components/CompareModal'
 import AuthPage from './components/AuthPage'
 import ParentDashboard from './components/ParentDashboard'
 import SchoolProfile from './components/SchoolProfile'
+import ShortlistPage from './components/ShortlistPage'
 
 const SESSION_KEY = 'schoolscout_current_parent'
 const SAVED_KEY = 'schoolscout_saved_schools'
@@ -53,6 +54,7 @@ export default function App() {
   const [showCompareModal, setShowCompareModal] = useState(false)
   const [authView, setAuthView] = useState(null) // null | 'login' | 'register'
   const [showDashboard, setShowDashboard] = useState(false)
+  const [showShortlistPage, setShowShortlistPage] = useState(false)
   const [currentUser, setCurrentUser] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(SESSION_KEY)) || null
@@ -82,6 +84,11 @@ export default function App() {
       localStorage.setItem(SAVED_KEY, JSON.stringify(next))
       return next
     })
+  }
+
+  const clearShortlist = () => {
+    setSavedIds([])
+    localStorage.removeItem(SAVED_KEY)
   }
 
   const toggleCompare = (id) => {
@@ -184,6 +191,31 @@ export default function App() {
     )
   }
 
+  if (showShortlistPage) {
+    return (
+      <>
+        <ShortlistPage
+          allSchools={initialSchools}
+          savedIds={savedIds}
+          compareIds={compareIds}
+          onToggleSave={toggleSave}
+          onToggleCompare={toggleCompare}
+          onViewDetails={setActiveSchool}
+          onOpenCompare={() => setShowCompareModal(true)}
+          onClearShortlist={clearShortlist}
+          onBack={() => setShowShortlistPage(false)}
+        />
+        {showCompareModal && (
+          <CompareModal
+            schools={comparedSchools}
+            onRemove={toggleCompare}
+            onClose={() => setShowCompareModal(false)}
+          />
+        )}
+      </>
+    )
+  }
+
   if (showDashboard) {
     return (
       <>
@@ -237,14 +269,10 @@ export default function App() {
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => setShowSavedOnly((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
-                showSavedOnly
-                  ? 'border-blue-200 bg-blue-50 text-blue-700'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:bg-blue-50/50'
-              }`}
+              onClick={() => setShowShortlistPage(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50/50"
             >
-              <Heart className={`h-4 w-4 ${showSavedOnly ? 'fill-current text-blue-600' : ''}`} />
+              <Heart className={`h-4 w-4 ${savedIds.length > 0 ? 'fill-blue-600 text-blue-600' : ''}`} />
               <span className="hidden sm:inline">Shortlist</span>
               <span className="rounded-full bg-blue-100/70 px-1.5 py-0.5 text-xs font-bold text-blue-700">
                 {savedIds.length}
