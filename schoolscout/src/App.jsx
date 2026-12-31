@@ -125,6 +125,11 @@ export default function App() {
     [compareIds]
   )
 
+  const nearbySchools = useMemo(
+    () => [...initialSchools].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 3),
+    []
+  )
+
   const handleQuickSearch = (term) => {
     setQuery(term)
     const el = document.getElementById('schools-directory')
@@ -439,6 +444,71 @@ export default function App() {
 
       {/* Main Content */}
       <main id="schools-directory" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        {/* Nearby Schools Section */}
+        <section className="mb-8">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-extrabold text-slate-900">
+                Nearby Schools
+              </h2>
+              <p className="text-xs text-slate-500">
+                Closest schools to your location with basic details
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSortBy('distance')}
+              className="text-xs font-semibold text-blue-600 hover:underline"
+            >
+              Sort all by distance
+            </button>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            {nearbySchools.map((school) => (
+              <div
+                key={school.id}
+                className="flex items-start justify-between gap-3 rounded-2xl border border-blue-100 bg-white p-4 shadow-sm shadow-blue-100/40 transition hover:border-blue-200 hover:shadow-md"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">
+                      <MapPin className="h-3 w-3" />
+                      {school.distanceKm} km
+                    </span>
+                    <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
+                      {school.board}
+                    </span>
+                  </div>
+                  <h3 className="truncate text-sm font-bold text-slate-900">
+                    {school.name}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {school.area}, {school.location}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                    <span className="inline-flex items-center gap-1 font-semibold text-slate-800">
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      {school.rating}
+                    </span>
+                    <span>{school.grades}</span>
+                    <span className="font-semibold text-blue-700">
+                      ₹{school.annualFee.toLocaleString('en-IN')}/yr
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveSchool(school)}
+                  className="shrink-0 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-600 hover:text-white"
+                >
+                  View
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* Filters Bar */}
         <div className="mb-6 rounded-2xl border border-blue-100 bg-white p-4 shadow-sm shadow-blue-100/40">
           <div className="flex flex-wrap items-center justify-between gap-4">
