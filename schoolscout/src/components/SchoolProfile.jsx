@@ -16,6 +16,14 @@ import {
   Compass,
   ShieldCheck,
   IndianRupee,
+  Building2,
+  BookOpen,
+  FlaskConical,
+  Bus,
+  Dumbbell,
+  Monitor,
+  Camera,
+  X,
 } from 'lucide-react'
 
 const formatFee = (fee) =>
@@ -39,8 +47,61 @@ export default function SchoolProfile({
   const [inquiryPhone, setInquiryPhone] = useState('')
   const [inquiryMessage, setInquiryMessage] = useState('')
   const [inquirySent, setInquirySent] = useState(false)
+  const [lightboxPhoto, setLightboxPhoto] = useState(null)
 
   if (!school) return null
+
+  const galleryPhotos = [
+    {
+      url: school.image,
+      caption: 'Main Campus Building',
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=900&q=80',
+      caption: 'Smart Classroom',
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=900&q=80',
+      caption: 'Central Library',
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=900&q=80',
+      caption: 'Science & Innovation Lab',
+    },
+  ]
+
+  const infrastructureItems = [
+    {
+      icon: Monitor,
+      title: 'Smart Classrooms',
+      detail: 'Interactive digital boards, projector setup, and airy seating.',
+    },
+    {
+      icon: FlaskConical,
+      title: 'Science & STEM Labs',
+      detail: 'Equipped Physics, Chemistry, Biology, and Robotics labs.',
+    },
+    {
+      icon: BookOpen,
+      title: 'Digital Library',
+      detail: '15,000+ books, reading zones, and e-learning resources.',
+    },
+    {
+      icon: Dumbbell,
+      title: 'Sports Complex',
+      detail: 'Outdoor playground, indoor games arena, and trained coaches.',
+    },
+    {
+      icon: Bus,
+      title: 'GPS Transport',
+      detail: 'Safe AC/non-AC bus fleet covering major city routes.',
+    },
+    {
+      icon: ShieldCheck,
+      title: 'Safety & Security',
+      detail: '24/7 CCTV surveillance, visitor passes, and infirmary room.',
+    },
+  ]
 
   const tuitionEstimate = Math.round(school.annualFee * 0.75)
   const activityEstimate = Math.round(school.annualFee * 0.15)
@@ -234,6 +295,77 @@ export default function SchoolProfile({
               </div>
             </section>
 
+            {/* Campus Photos Gallery */}
+            <section className="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm shadow-blue-100/40">
+              <div className="mb-4 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="rounded-lg bg-blue-50 p-2 text-blue-600">
+                    <Camera className="h-4 w-4" />
+                  </div>
+                  <h2 className="text-lg font-bold text-slate-900">Campus Photos</h2>
+                </div>
+                <span className="text-xs font-medium text-slate-500">
+                  {galleryPhotos.length} photos
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {galleryPhotos.map((photo) => (
+                  <button
+                    key={photo.caption}
+                    type="button"
+                    onClick={() => setLightboxPhoto(photo)}
+                    className="group overflow-hidden rounded-xl border border-blue-100 bg-sky-50/40 text-left transition hover:border-blue-300 hover:shadow-sm"
+                  >
+                    <div className="h-24 overflow-hidden">
+                      <img
+                        src={photo.url}
+                        alt={photo.caption}
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                    <p className="truncate px-2.5 py-2 text-[11px] font-semibold text-slate-700">
+                      {photo.caption}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* Infrastructure Details */}
+            <section className="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm shadow-blue-100/40">
+              <div className="mb-4 flex items-center gap-2">
+                <div className="rounded-lg bg-sky-50 p-2 text-sky-600">
+                  <Building2 className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    Infrastructure Details
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    {school.campusSize} campus designed for safe, modern learning
+                  </p>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {infrastructureItems.map(({ icon: Icon, title, detail }) => (
+                  <div
+                    key={title}
+                    className="flex items-start gap-3 rounded-xl border border-blue-50 bg-sky-50/40 p-3.5"
+                  >
+                    <div className="rounded-lg bg-white p-2 text-blue-600 shadow-sm">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900">{title}</h3>
+                      <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                        {detail}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
             <section className="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm shadow-blue-100/40">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-lg font-bold text-slate-900">
@@ -389,6 +521,42 @@ export default function SchoolProfile({
           </div>
         </section>
       </main>
+
+      {/* Photo Lightbox */}
+      {lightboxPhoto && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 p-4 backdrop-blur-sm"
+          onClick={() => setLightboxPhoto(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxPhoto.caption}
+        >
+          <div
+            className="relative max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxPhoto(null)}
+              aria-label="Close photo"
+              className="absolute right-3 top-3 rounded-full bg-white/90 p-2 text-slate-800 shadow hover:bg-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <img
+              src={lightboxPhoto.url}
+              alt={lightboxPhoto.caption}
+              className="max-h-[75vh] w-full object-cover"
+            />
+            <div className="px-5 py-3">
+              <p className="text-sm font-bold text-slate-900">
+                {lightboxPhoto.caption}
+              </p>
+              <p className="text-xs text-slate-500">{school.name}</p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
